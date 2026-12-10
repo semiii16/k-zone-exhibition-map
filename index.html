@@ -16,6 +16,11 @@
      - 주소를 비워 두면 내장 데이터로 그대로 동작합니다 (오프라인 가능)
   3. 중요 표시·메모는 이 브라우저(localStorage)에만 저장됩니다. 시트로 전송되지 않습니다.
   4. 색·글꼴은 이 파일 <style> 안의 :root 값에서 바꿉니다.
+  5. 지도(권역 7개 + 시·군·구 확대 6개)는 work_samseoul/ 에서 다시 만듭니다.
+     build_map_v6.py (통계청 2018 시군구 GeoJSON → map_paths_v6.json)
+     make_dist_v6.py (시군구 목록·거점 보정 → dist_v6.json)
+     build_html_v6.py (template_v6.html + 위 두 파일 + rows_v5.json → 이 HTML)
+  6. 확대 지도 클릭 필터는 상태 district = '지역코드|시군구명' 형식입니다.
 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
