@@ -49,7 +49,7 @@ html{-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 14px/1.6 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0;padding:0}
+button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
 a{color:inherit}
 ::selection{background:#FEF08A}
 .mono{font-family:var(--mono);font-variant-ligatures:none}
@@ -145,6 +145,7 @@ a{color:inherit}
 .region{cursor:zoom-in}
 .region .fill{fill:#fff;stroke:var(--dot);stroke-width:.8;stroke-linejoin:round;transition:fill .18s,stroke .18s}
 .region:hover .fill{fill:var(--soft);stroke:var(--ink-3)}
+.region:active .fill{fill:#E4E4E7;stroke:var(--ink-2);transition:none}
 .region.on .fill{fill:#18181B;stroke:#18181B}
 .region.dim .fill{fill:#FCFCFC;stroke:var(--hair)}
 .provLines path{fill:none;stroke:var(--hair);stroke-width:.45;stroke-linejoin:round;stroke-dasharray:1.8 2.6;pointer-events:none}
@@ -161,11 +162,13 @@ a{color:inherit}
 .rshape{cursor:pointer;outline:none}
 .rshape .fill{fill:var(--c,#FCFCFC);stroke:#E4E4E7;stroke-width:.35;stroke-linejoin:round;transition:fill .16s,stroke .16s}
 .rshape:hover .fill{fill:var(--soft);stroke:var(--ink-3)}
+.rshape:active .fill{fill:#E4E4E7;stroke:var(--ink-2);transition:none}
 .rshape.on .fill{fill:#18181B;stroke:#18181B}
 .rshape:focus-visible .fill{stroke:var(--ink);stroke-width:1.4}
 .mshape{cursor:pointer;outline:none}
 .mshape .fill{fill:var(--c,#FCFCFC);stroke:#E4E4E7;stroke-width:.4;stroke-linejoin:round;transition:fill .16s,stroke .16s}
 .mshape:hover .fill{fill:var(--soft);stroke:var(--ink-3)}
+.mshape:active .fill{fill:#E4E4E7;stroke:var(--ink-2);transition:none}
 .mshape.on .fill{fill:#18181B;stroke:#18181B}
 .mshape.ctx .fill{fill:#fff;stroke:var(--hair)}
 .mshape:focus-visible .fill{stroke:var(--ink);stroke-width:1.4}
