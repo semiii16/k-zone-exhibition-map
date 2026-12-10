@@ -366,9 +366,9 @@ dialog::backdrop{background:rgba(9,9,11,.34);backdrop-filter:blur(2px)}
   .dw{padding:16px 18px 32px}
 }
 @media (max-width:560px){
-  .bar-in{flex-wrap:wrap;height:auto;padding:9px 0;gap:6px 10px}
+  .bar-in{flex-wrap:wrap;height:auto;padding:9px clamp(20px,3.4vw,44px);gap:6px 10px}
   .fbar{position:static}
-  .fbar-in{height:auto;flex-wrap:wrap;padding:8px 0 9px;gap:7px 10px}
+  .fbar-in{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:9px;gap:7px 10px}
   .flabel{font-size:9px;letter-spacing:.14em;padding-right:0;border-right:0;gap:5px}
   .fstate{margin-left:auto;border-left:0;padding-left:0}
   .fchips{order:3;flex:1 0 100%;padding:0}
