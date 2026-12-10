@@ -1313,8 +1313,8 @@ function render(){
     g.classList.toggle('dim', state.region!=='all' && state.region!=='기타' && r!==state.region);
   });
   drawOverlay(); drawMetro(); drawRegion(state.view);
-  $('segRegion').hidden = !GROUP_OF[state.view];
-  if(GROUP_OF[state.view]){ $('segRegion').textContent = GROUP_OF[state.view]; $('segRegion').setAttribute('aria-pressed','true'); }
+  $('segRegion').hidden = !GROUP_OF[state.view] || state.view === 'metro';
+  if(GROUP_OF[state.view] && state.view !== 'metro'){ $('segRegion').textContent = GROUP_OF[state.view]; $('segRegion').setAttribute('aria-pressed','true'); }
   const vg = GROUP_OF[state.view];
   const unk = vg ? pool().filter(e=>e.g===vg && !e.dd).length : 0;
   $('mapTitle').textContent = state.view==='national' ? 'REGION MAP'
@@ -1493,7 +1493,7 @@ function setView(v, opts){
     });
   }
   document.querySelectorAll('.seg button').forEach(b=>{
-    const on = b.dataset.view === 'region' ? !!GROUP_OF[v] : b.dataset.view === v;
+    const on = b.dataset.view === 'region' ? (!!GROUP_OF[v] && v !== 'metro') : b.dataset.view === v;
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
   });
   $('backNat').hidden = v === 'national';
