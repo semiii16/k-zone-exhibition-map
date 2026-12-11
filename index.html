@@ -113,6 +113,9 @@ a{color:inherit}
 .chip-clear{margin-left:auto;background:none;color:var(--ink-3);font-size:12px;height:32px;padding:0 4px;flex:0 0 auto;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
 .chip-clear:hover{color:var(--ink)}
 .chip-clear[hidden]{display:none}
+/* 제외(회색) 포함 칩: 꺼짐은 빈 점선 사각형, 켜짐은 채워진 사각형 */
+.chip .fd.dash{width:6px;height:6px;background:none;border:1px dashed #C0C0C7;box-sizing:border-box}
+.chip[aria-pressed="true"] .fd.dash{background:var(--accent-2);border:1px solid var(--accent-2)}
 
 /* ── 보드 ─────────────────────────────────────────────── */
 .board{display:grid;grid-template-columns:minmax(300px,40%) minmax(0,1fr);gap:clamp(28px,4vw,64px);padding:24px 0 90px;align-items:start}
@@ -410,6 +413,7 @@ dialog::backdrop{background:rgba(9,9,11,.34);backdrop-filter:blur(2px)}
     <div class="fchips" role="group" aria-label="전시 필터">
       <button class="chip" id="chipReco" aria-pressed="false"><i class="fd"></i>추천<b id="cntReco">0</b></button>
       <button class="chip" id="chipLive" aria-pressed="false"><i class="fd ring"></i>진행 중<b id="cntLive">0</b></button>
+      <button class="chip" id="chipGrey" aria-pressed="false" aria-label="제외(회색) 항목 포함"><i class="fd dash"></i>제외 포함<b id="cntGrey">0</b></button>
       <button class="chip fcat" data-cat="컬처·엔터테인먼트" aria-pressed="false">컬처·엔터테인먼트</button>
       <button class="chip fcat" data-cat="리빙·라이프스타일" aria-pressed="false">리빙·라이프스타일</button>
       <button class="chip fcat" data-cat="문구·서적·굿즈" aria-pressed="false">문구·서적·굿즈</button>
@@ -978,12 +982,12 @@ const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
 
 const state = {year:'2027', reco:false, liveOnly:false, cat:'', grey:false, q:'', region:'all', district:'', view:'national', limit:60};
 
-function matches(e){
+function matches(e, withGrey){
   if(state.year !== 'all' && e.y !== state.year) return false;
   if(state.reco && e.s !== 'r') return false;
   if(state.liveOnly && e.status !== 'live') return false;
   if(state.cat && e.c !== state.cat) return false;
-  if(!state.grey && e.s === 'g') return false;
+  if(!withGrey && !state.grey && e.s === 'g') return false;
   if(state.q && !e.search.includes(state.q)) return false;
   return true;
 }
@@ -994,7 +998,9 @@ function inRegion(e){
   return e.g === state.region;
 }
 function inDistrict(e){ return !state.district || (e.dd && DKEY(e) === state.district); }
-function pool(){ return EVENTS.filter(matches); }
+function pool(){ return EVENTS.filter(e=>matches(e)); }
+/* 칩 숫자: 현재 연도·조건에서 제외(회색)로 빠진 건수 — 토글 상태와 무관하게 같은 값을 센다 */
+function excludedCount(){ return EVENTS.filter(e=>e.s === 'g' && matches(e, true)).length; }
 function list(){
   const p = pool().filter(e=>inRegion(e) && inDistrict(e));
   const rank = e => (e.s === 'r' ? 0 : 1);
@@ -1183,11 +1189,13 @@ function render(){
   document.querySelectorAll('#years button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.y===state.year)));
   $('chipReco').setAttribute('aria-pressed', String(state.reco));
   $('chipLive').setAttribute('aria-pressed', String(state.liveOnly));
+  $('chipGrey').setAttribute('aria-pressed', String(state.grey));
   document.querySelectorAll('.fcat').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
   $('openSettings').classList.toggle('on', state.grey);
   $('statAll').textContent = String(EVENTS.length);
   $('cntReco').textContent = p.filter(e=>e.s==='r').length;
   $('cntLive').textContent = p.filter(e=>e.status==='live').length;
+  $('cntGrey').textContent = String(excludedCount());
   $('setGrey').setAttribute('aria-pressed', String(state.grey));
 
   let title;
@@ -1199,7 +1207,7 @@ function render(){
   $('resultCount').textContent = `${L.length} / ${p.length}`;
   const dirty = state.region!=='all' || state.district || state.reco || state.liveOnly || state.cat || state.q || state.grey || state.year!=='2027';
   $('clearFilter').hidden = !dirty;
-  $('clearChips').hidden = !(state.reco || state.liveOnly || state.cat);
+  $('clearChips').hidden = !(state.reco || state.liveOnly || state.cat || state.grey);
 
   document.querySelectorAll('#svgNat .region').forEach(g=>{
     const r = g.dataset.r;
@@ -1460,6 +1468,7 @@ $('years').innerHTML = YEARS.map(y=>`<button data-y="${y}" class="${(y==='2025'|
 $('years').querySelectorAll('button').forEach(b=>b.onclick=()=>{ state.year=b.dataset.y; state.limit=60; render(); });
 $('chipReco').onclick = ()=>{ state.reco=!state.reco; state.limit=60; render(); };
 $('chipLive').onclick = ()=>{ state.liveOnly=!state.liveOnly; state.limit=60; render(); };
+$('chipGrey').onclick = ()=>{ state.grey=!state.grey; state.limit=60; render(); };
 document.querySelectorAll('.fcat').forEach(b=>b.onclick=()=>{
   state.cat = state.cat === b.dataset.cat ? '' : b.dataset.cat;
   state.limit = 60; render();
