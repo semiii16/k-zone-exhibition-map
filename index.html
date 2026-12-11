@@ -22,6 +22,8 @@
      make_dist_v6.py (시군구 목록·거점 보정 → dist_v6.json)
      build_html_v7.py (template_v7.html + 위 두 파일 + rows_v7.json → 이 HTML)
   6. 화면 구성: 상단 바(제목·연도·검색) / 필터 칩 줄 / 지도 + 목록 2단.
+     지도 머리글의 '전국 7권역 109건' 개수(#mapCountN)는 render()가 list().length로 매번 갱신합니다.
+     (연도 탭·필터 칩·검색·권역·시군구 선택 모두 반영되므로 따로 계산하지 마세요.)
      지도는 .mapwrap(고정 높이) 안에서 .mapbox가 각 뷰의 비율로 중앙 정렬됩니다.
      뷰 전환은 크로스페이드(.mapstage.active/.exit)만 사용하므로 레이아웃이 흔들리지 않습니다.
   7. 확대 지도 클릭 필터는 state.district = '지역코드|시군구명' 형식입니다.
@@ -118,6 +120,10 @@ a{color:inherit}
 .maphead{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;margin-bottom:10px}
 .maphead .lhs{display:flex;align-items:center;gap:2px;min-width:0}
 .maphead h2{margin:0;font-size:13px;font-weight:600;letter-spacing:-.01em;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 지도 상단 전체 개수 — 연도·필터·검색·권역이 바뀌면 render()가 함께 갱신한다 */
+.mapcount{display:inline-flex;align-items:baseline;gap:1px;flex:0 0 auto;margin-left:9px;padding-left:9px;border-left:1px solid var(--line);font-variant-numeric:tabular-nums;line-height:1;transition:color .15s}
+.mapcount .n{font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:-.04em;color:var(--ink)}
+.mapcount .u{font-size:11px;letter-spacing:-.01em;color:var(--ink-3)}
 .maphead .back{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);padding:6px 8px 6px 0;white-space:nowrap;transition:color .15s}
 .maphead .back:hover{color:var(--ink)}
 .maphead .back[hidden]{display:none}
@@ -344,6 +350,7 @@ dialog::backdrop{background:rgba(9,9,11,.34);backdrop-filter:blur(2px)}
   .gear{width:34px;height:34px}
   .mapwrap{height:clamp(330px,calc(100dvh - 320px),480px)}
   .maphead h2{font-size:12.5px}
+  .mapcount{margin-left:7px;padding-left:7px}
   .seg button{height:28px;padding:0 9px;font-size:11.5px}
   .row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:14px 2px}
   .row .rd{grid-column:1/-1;padding:0;font-size:11.5px;color:var(--ink-4)}
@@ -421,6 +428,7 @@ dialog::backdrop{background:rgba(9,9,11,.34);backdrop-filter:blur(2px)}
         <div class="lhs">
           <button class="back" id="backNat" hidden>← 전국</button>
           <h2 id="mapTitle">전국</h2>
+          <span class="mapcount" id="mapCount" role="status" aria-live="polite" aria-label="현재 조건 전시 수"><span class="n" id="mapCountN">—</span><span class="u">건</span></span>
         </div>
         <div class="seg" role="group" aria-label="지도 보기">
           <button data-view="national" class="on" aria-pressed="true">전국</button>
@@ -1209,6 +1217,9 @@ function render(){
   $('mapTitle').textContent = state.view==='national' ? '전국 7권역'
     : state.view==='metro' ? '서울 · 25개 구'
     : `${vg} · 시군구${unk ? ' · 위치 미상 ' + unk : ''}`;
+  /* 지도 상단 전체 개수: 지도가 보여주는 범위(연도·필터·검색·권역·시군구)의 합 */
+  $('mapCountN').textContent = String(L.length);
+  $('mapCount').setAttribute('aria-label', `현재 조건 전시 ${L.length}건`);
   $('backNat').hidden = state.view === 'national';
 
   const shown = L.slice(0, state.limit);
@@ -1438,7 +1449,8 @@ function setView(v, origin){
   });
   render();
 }
-$('backNat').onclick = ()=>setView('national');
+/* '전국'으로 돌아갈 때는 권역·시군구 선택도 함께 풀어, 지도 제목과 상단 개수가 같은 범위를 가리키게 한다 */
+$('backNat').onclick = ()=>pickRegion('all');
 window.addEventListener('resize', ()=>{ clearTimeout(window.__rz); window.__rz = setTimeout(syncChrome, 120); });
 window.addEventListener('load', syncChrome);
 
@@ -1458,7 +1470,7 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
   const v = b.dataset.view;
   if(v === 'region'){ const g = GROUP_OF[state.view]; if(g){ if(state.district){ state.district=''; render(); } else pickRegion(g); } return; }
   if(v === 'metro'){ pickRegion('서울'); return; }
-  setView('national');
+  pickRegion('all');
 });
 document.querySelectorAll('#svgNat .region').forEach(g=>{
   g.addEventListener('click', ev=>pickRegion(g.dataset.r, ev));
